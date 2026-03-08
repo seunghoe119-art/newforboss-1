@@ -1,0 +1,71 @@
+🏀 v0.app 프롬프트 (Apple Style Basketball Analyst)
+이 프롬프트를 그대로 복사해서 v0에 넣으세요.
+
+Prompt: "Design a 'Personal Basketball Analyst' page for the 'Executive OS', strictly following the 'Apple Intelligence' design language.
+
+1. Design System (Strict Adherence):
+
+Background: Deep Dark Mode (bg-gray-950). The interface should feel immersive like a pro dashboard.
+
+Primary Accent: Rainbow Gradient (Blue #60a5fa → Purple #a78bfa → Pink #f472b6 → Orange #fb923c). Use this for progress rings, active borders, and buttons.
+
+Glassmorphism: All cards must use backdrop-filter: blur(20px), bg-white/5 (very transparent), and a subtle border-white/10.
+
+Typography: Use SF Mono for all stats, scores, and percentages to emphasize the 'Technical Data' feel.
+
+2. The 'Omni-Input' (Header):
+
+A floating, pill-shaped input bar at the top center using Glassmorphism.
+
+Visual: A soft 'Siri Glow' (Rainbow Gradient) animation pulsing behind the input field.
+
+Placeholder: 'Record your session... (e.g., 3pt 3/30, Layups 10/10)'.
+
+Action: A 'Mic' icon and a 'Submit' button with a rainbow gradient background.
+
+3. The Stats Dashboard (Bento Grid Layout):
+
+Card A (Shooting Rings - Hero):
+
+Three concentric circular progress rings (Apple Fitness style) representing 3PT, 2PT, and Free Throws.
+
+Color the rings using the Rainbow Gradient.
+
+Center Text: Large, bold percentage (e.g., '42%') in SF Mono font.
+
+Card B (Session Log):
+
+A floating list of today's records.
+
+Each item is a glass row.
+
+Example: 'Morning Shootaround' | Badge: 'Hot 🔥' | '3PT: 10/30 (33%)'.
+
+Card C (Shot Chart / Heatmap):
+
+A minimalist half-court visual.
+
+Show 'Make/Miss' dots using the gradient colors (Green/Blue for makes, Red/Orange for misses).
+
+4. Micro-Interactions:
+
+Hover Effect: When hovering over any card, the border should glow with the Rainbow Gradient.
+
+Floating Action Button: A '+' button in the bottom right with the rainbow gradient background."
+
+💡 이 디자인의 핵심 포인트 (구현 로직)
+이 프롬프트가 만들어낼 화면은 이렇습니다.
+
+애플 피트니스 링 (Rings):
+
+밋밋한 막대그래프 대신, 애플워치에서 보던 **'활동 링'**으로 성공률을 보여줍니다.
+
+링의 색상이 단색이 아니라 Blue → Purple → Pink 그라데이션으로 채워져서 엄청나게 예쁩니다.
+
+Siri Glow 입력창:
+
+사용자가 "오늘 3점 30개..." 라고 적으려고 클릭하는 순간, 입력창 주변에 오로라 같은 무지개 빛이 돕니다. (입력할 맛이 나죠)
+
+모노 스페이스 폰트 (SF Mono):
+
+숫자는 전부 100%, 3/30 처럼 코딩용 폰트(Monospace)로 표시되어, **"전문가가 분석한 데이터"**라는 느낌을 줍니다.

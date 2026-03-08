@@ -1,0 +1,621 @@
+import { useState, useEffect, useCallback } from "react";
+import { useLocation } from "wouter";
+import { ArrowLeft, Timer, X, RotateCcw, Save, Play, ChevronLeft, ChevronRight, ExternalLink, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { getTodayDrillCount, updateDrillCount } from "@/lib/supabase";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+
+interface DrillCounterProps {
+  drillId: string;
+  drillName?: string;
+}
+
+interface DrillVideo {
+  id: number;
+  drill_id: string;
+  video_url: string;
+  comment: string;
+  created_at: string;
+}
+
+function getYouTubeVideoId(url: string): string | null {
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+    /^([a-zA-Z0-9_-]{11})$/
+  ];
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) return match[1];
+  }
+  return null;
+}
+
+function getYouTubeThumbnail(url: string): string | null {
+  const videoId = getYouTubeVideoId(url);
+  if (videoId) {
+    return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  }
+  return null;
+}
+
+export default function DrillCounter({ drillId, drillName }: DrillCounterProps) {
+  const [, setLocation] = useLocation();
+  const [count, setCount] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [bestDuration, setBestDuration] = useState(0);
+  const [totalSets, setTotalSets] = useState(0);
+  const [isRunning, setIsRunning] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [comment, setComment] = useState("");
+  const [videos, setVideos] = useState<DrillVideo[]>([]);
+  const [isLoadingVideos, setIsLoadingVideos] = useState(false);
+  const { toast } = useToast();
+  
+  const goBack = () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      setLocation("/");
+    }
+  };
+
+  const fetchTodayCount = useCallback(async () => {
+    try {
+      const data = await getTodayDrillCount(drillId);
+      setCount(data.count);
+      setBestDuration(data.bestDuration);
+      setTotalSets(data.totalSets);
+    } catch (err) {
+      console.error('Failed to fetch count:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [drillId]);
+
+  const fetchVideos = useCallback(async () => {
+    setIsLoadingVideos(true);
+    try {
+      const response = await fetch(`/api/drill-videos/${drillId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setVideos(data);
+        setCurrentIndex(0);
+      }
+    } catch (err) {
+      console.error('Failed to fetch videos:', err);
+    } finally {
+      setIsLoadingVideos(false);
+    }
+  }, [drillId]);
+
+  const saveCountOnly = useCallback(async (newCount: number) => {
+    try {
+      await updateDrillCount(drillId, newCount);
+    } catch (err) {
+      console.error('Failed to save count:', err);
+    }
+  }, [drillId]);
+
+  const saveCount = useCallback(async (newCount: number, saveDuration?: number) => {
+    try {
+      await updateDrillCount(drillId, newCount, saveDuration);
+    } catch (err) {
+      console.error('Failed to save count:', err);
+    }
+  }, [drillId]);
+
+  useEffect(() => {
+    fetchTodayCount();
+  }, [fetchTodayCount]);
+
+  useEffect(() => {
+    if (isDialogOpen) {
+      fetchVideos();
+    }
+  }, [isDialogOpen, fetchVideos]);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isRunning) {
+      interval = setInterval(() => {
+        setDuration(prev => prev + 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [isRunning]);
+
+  const handleCountTap = async () => {
+    const newCount = count + 1;
+    setCount(newCount);
+    await saveCountOnly(newCount);
+  };
+
+  const handleAddCount = async (amount: number) => {
+    const newCount = count + amount;
+    setCount(newCount);
+    await saveCountOnly(newCount);
+  };
+
+  const handleEnd = () => {
+    setIsRunning(false);
+    goBack();
+  };
+
+  const handleRest = () => {
+    setIsRunning(!isRunning);
+  };
+
+  const handleReset = async () => {
+    setCount(0);
+    setDuration(0);
+    await saveCountOnly(0);
+    toast({
+      title: "초기화 완료",
+      description: "카운트가 0으로 초기화되었습니다.",
+    });
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    setIsRunning(false);
+    try {
+      await saveCount(count, duration);
+      if (bestDuration === 0 || duration < bestDuration) {
+        setBestDuration(duration);
+      }
+      queryClient.invalidateQueries({ queryKey: ['/api/drill-counts/by-date'] });
+      toast({
+        title: "저장 완료",
+        description: `${count}회, ${formatDuration(duration)} 저장되었습니다.`,
+      });
+    } catch (err) {
+      toast({
+        title: "저장 실패",
+        description: "다시 시도해주세요.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const formatDuration = (seconds: number) => {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const formatDurationShort = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleVideoSubmit = async () => {
+    if (!videoUrl.trim() && !comment.trim()) {
+      toast({
+        title: "입력 필요",
+        description: "영상 URL 또는 코멘트를 입력해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      await apiRequest('POST', '/api/drill-videos', {
+        drillId,
+        videoUrl: videoUrl.trim(),
+        comment: comment.trim(),
+      });
+      
+      setVideoUrl("");
+      setComment("");
+      await fetchVideos();
+      
+      toast({
+        title: "등록 완료",
+        description: "참고 영상이 저장되었습니다.",
+      });
+    } catch (err) {
+      toast({
+        title: "저장 실패",
+        description: "다시 시도해주세요.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeleteVideo = async (id: number) => {
+    try {
+      await apiRequest('DELETE', `/api/drill-videos/${id}`);
+      await fetchVideos();
+      toast({
+        title: "삭제 완료",
+        description: "참고 영상이 삭제되었습니다.",
+      });
+    } catch (err) {
+      toast({
+        title: "삭제 실패",
+        description: "다시 시도해주세요.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const openYouTubeLink = (url: string) => {
+    const videoId = getYouTubeVideoId(url);
+    if (videoId) {
+      window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank');
+    } else if (url) {
+      window.open(url, '_blank');
+    }
+  };
+
+  const [isAddingNew, setIsAddingNew] = useState(false);
+
+  const handlePrev = () => {
+    if (isAddingNew) {
+      setIsAddingNew(false);
+      if (videos.length > 0) {
+        setCurrentIndex(videos.length - 1);
+      }
+    } else if (currentIndex > 0) {
+      setCurrentIndex((prev) => prev - 1);
+    }
+  };
+
+  const handleNext = () => {
+    if (currentIndex >= videos.length - 1 || videos.length === 0) {
+      setIsAddingNew(true);
+    } else {
+      setCurrentIndex((prev) => prev + 1);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+        <div className="text-white text-xl">로딩 중...</div>
+      </div>
+    );
+  }
+
+  const currentVideo = isAddingNew ? null : videos[currentIndex];
+  const displayPage = isAddingNew ? videos.length + 1 : currentIndex + 1;
+  const totalPages = videos.length + 1;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-blue-900 to-slate-900 flex flex-col relative overflow-hidden">
+      <div className="absolute inset-0 opacity-10">
+        <div className="absolute top-10 left-10 w-32 h-32 border-2 border-white/20 rounded-lg" />
+        <div className="absolute top-20 right-10 w-24 h-24 border-2 border-white/20 rounded-full" />
+        <div className="absolute bottom-40 left-20 w-16 h-16 border-2 border-white/20" />
+      </div>
+
+      <header className="flex items-center justify-between p-4 relative z-10">
+        <Button 
+          variant="ghost" 
+          size="icon"
+          onClick={goBack}
+          className="text-white"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-6 h-6" />
+        </Button>
+        <div className="text-center flex-1">
+          <h1 
+            className="text-lg font-semibold text-white truncate px-4"
+            data-testid="text-drill-name"
+          >
+            {drillName || "드릴 카운터"}
+          </h1>
+        </div>
+        <div className="w-9" />
+      </header>
+
+      <div className="px-6 mb-4 relative z-10">
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button
+              variant="outline"
+              className="w-full flex items-center gap-2 bg-slate-800/50 border-white/30 text-white"
+              data-testid="button-reference-video"
+            >
+              <Play className="w-4 h-4" />
+              <span>(참고영상)</span>
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[500px] bg-slate-900/95 border-white/20">
+            <DialogHeader>
+              <DialogTitle className="text-white">
+                ({displayPage}/{totalPages})
+              </DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              {currentVideo && currentVideo.comment && (
+                <div className="p-2 bg-slate-800/30 rounded-lg border border-white/10">
+                  <p className="text-white text-sm font-medium">{currentVideo.comment}</p>
+                </div>
+              )}
+
+              <div className="relative">
+                <div className="flex items-center">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handlePrev}
+                    disabled={currentIndex === 0 && !isAddingNew}
+                    className="shrink-0 bg-slate-800 border border-white/20 text-white disabled:opacity-30"
+                    data-testid="button-carousel-prev"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </Button>
+                  
+                  <div className="flex-1 mx-2">
+                    {isLoadingVideos ? (
+                      <div className="w-full aspect-video bg-black rounded-lg flex items-center justify-center">
+                        <p className="text-white/60">로딩 중...</p>
+                      </div>
+                    ) : isAddingNew ? (
+                      <div className="w-full aspect-video bg-black rounded-lg flex flex-col items-center justify-center">
+                        <Play className="w-16 h-16 text-white/80" />
+                        <p className="text-white/60 text-sm mt-2">새 영상 추가</p>
+                      </div>
+                    ) : currentVideo ? (
+                      <div 
+                        className="w-full aspect-video bg-black rounded-lg relative cursor-pointer group"
+                        onClick={() => openYouTubeLink(currentVideo.video_url)}
+                        data-testid={`video-card-${currentIndex}`}
+                      >
+                        {currentVideo.video_url && getYouTubeVideoId(currentVideo.video_url) ? (
+                          <>
+                            <img
+                              src={`https://img.youtube.com/vi/${getYouTubeVideoId(currentVideo.video_url)}/hqdefault.jpg`}
+                              alt="YouTube Thumbnail"
+                              className="w-full h-full object-cover rounded-lg"
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/50 transition-colors rounded-lg">
+                              <Play className="w-16 h-16 text-white/90" />
+                            </div>
+                          </>
+                        ) : (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center">
+                            <Play className="w-16 h-16 text-white/80" />
+                            <p className="text-white/60 text-sm mt-2">영상 링크 없음</p>
+                          </div>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="absolute top-2 right-2 bg-red-500/80 hover:bg-red-500 text-white"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteVideo(currentVideo.id);
+                          }}
+                          data-testid={`button-delete-video-${currentIndex}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="w-full aspect-video bg-black rounded-lg flex flex-col items-center justify-center">
+                        <Play className="w-16 h-16 text-white/80" />
+                        <p className="text-white/60 text-sm mt-2">등록된 영상이 없습니다</p>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleNext}
+                    disabled={isAddingNew}
+                    className="shrink-0 bg-slate-800 border border-white/20 text-white disabled:opacity-30"
+                    data-testid="button-carousel-next"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </Button>
+                </div>
+              </div>
+
+              {isAddingNew && (
+                <div className="space-y-2">
+                  <Input
+                    placeholder="영상 제목 입력..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    className="bg-slate-800/50 border-white/20 text-white placeholder:text-white/40"
+                    data-testid="input-comment"
+                  />
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="유튜브 링크 입력..."
+                      value={videoUrl}
+                      onChange={(e) => setVideoUrl(e.target.value)}
+                      className="flex-1 bg-slate-800/50 border-white/20 text-white placeholder:text-white/40"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          handleVideoSubmit();
+                        }
+                      }}
+                      data-testid="input-video-url"
+                    />
+                    <Button
+                      onClick={async () => {
+                        await handleVideoSubmit();
+                        setIsAddingNew(false);
+                      }}
+                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                      data-testid="button-submit-video"
+                    >
+                      등록
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setIsDialogOpen(false);
+                  setIsAddingNew(false);
+                }}
+                className="w-full bg-slate-800/50 border-white/20 text-white"
+                data-testid="button-close-dialog"
+              >
+                닫기
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <main className="flex-1 flex flex-col items-center justify-center px-6 relative z-10">
+        <div className="flex items-center gap-3 mb-8">
+          <button
+            onClick={handleCountTap}
+            className="relative w-64 h-64 flex items-center justify-center active:scale-95 transition-transform"
+            data-testid="button-count-tap"
+          >
+            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-red-500 via-blue-600 to-red-700 p-2">
+              <div className="w-full h-full rounded-full bg-slate-900/90 flex items-center justify-center">
+                <span 
+                  className="text-8xl font-bold text-white"
+                  data-testid="text-count-value"
+                >
+                  {count}
+                </span>
+              </div>
+            </div>
+            <svg className="absolute inset-0 w-full h-full -rotate-90">
+              <circle
+                cx="50%"
+                cy="50%"
+                r="48%"
+                fill="none"
+                stroke="url(#gradient)"
+                strokeWidth="8"
+                strokeLinecap="round"
+                className="opacity-80"
+              />
+              <defs>
+                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#ef4444" />
+                  <stop offset="50%" stopColor="#3b82f6" />
+                  <stop offset="100%" stopColor="#ef4444" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </button>
+          
+          <div className="flex flex-col gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleAddCount(10)}
+              className="text-xs px-3 py-1 bg-slate-800/50 border-white/30 text-white"
+              data-testid="button-add-10"
+            >
+              +10
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleAddCount(20)}
+              className="text-xs px-3 py-1 bg-slate-800/50 border-white/30 text-white"
+              data-testid="button-add-20"
+            >
+              +20
+            </Button>
+          </div>
+        </div>
+
+        <div className="text-center mb-8">
+          <div 
+            className="text-4xl font-bold text-white mb-1 font-mono"
+            data-testid="text-duration"
+          >
+            {formatDuration(duration)}
+          </div>
+          <div className="text-sm text-white/60">Duration</div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-8 mb-10 w-full max-w-xs">
+          <div className="text-center">
+            <div className="text-3xl font-bold text-white" data-testid="text-set-value">{totalSets}</div>
+            <div className="text-xs text-white/60 uppercase tracking-wide">SET</div>
+          </div>
+          <div className="text-center">
+            <div className="text-3xl font-bold text-white" data-testid="text-reps-value">{count}</div>
+            <div className="text-xs text-white/60 uppercase tracking-wide">TOTAL REPS</div>
+          </div>
+          <div className="text-center">
+            <div className="text-3xl font-bold text-white" data-testid="text-cal-value">0</div>
+            <div className="text-xs text-white/60 uppercase tracking-wide">CAL</div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Button
+            variant="outline"
+            className="flex items-center gap-2 px-6 py-3 bg-transparent border-white/30 text-white"
+            onClick={handleRest}
+            data-testid="button-rest"
+          >
+            <Timer className="w-5 h-5" />
+            <span>{isRunning ? "Rest" : "Resume"}</span>
+          </Button>
+          <Button
+            variant="outline"
+            className="flex items-center gap-2 px-6 py-3 bg-transparent border-white/30 text-white"
+            onClick={handleEnd}
+            data-testid="button-end"
+          >
+            <X className="w-5 h-5" />
+            <span>End</span>
+          </Button>
+          <Button
+            variant="outline"
+            className="flex items-center gap-2 px-6 py-3 bg-transparent border-white/30 text-white"
+            onClick={handleReset}
+            data-testid="button-reset"
+          >
+            <RotateCcw className="w-5 h-5" />
+            <span>Reset</span>
+          </Button>
+          <Button
+            variant="outline"
+            className="flex items-center gap-2 px-6 py-3 bg-transparent border-white/30 text-white"
+            onClick={handleSave}
+            disabled={isSaving}
+            data-testid="button-save"
+          >
+            <Save className="w-5 h-5" />
+            <span>{isSaving ? "저장 중..." : "Save"}</span>
+          </Button>
+        </div>
+
+        <div className="mt-8 text-center" data-testid="text-best-duration">
+          <span className="text-lg text-white/80">
+            최단 시간기록 {formatDurationShort(bestDuration)}
+          </span>
+        </div>
+      </main>
+    </div>
+  );
+}
