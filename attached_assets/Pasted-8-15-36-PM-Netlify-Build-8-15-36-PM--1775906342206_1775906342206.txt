@@ -1,0 +1,55 @@
+8:15:36 PM: Netlify Build                                                 
+8:15:36 PM: ────────────────────────────────────────────────────────────────
+8:15:36 PM: ​
+8:15:36 PM: ❯ Version
+8:15:36 PM:   @netlify/build 35.12.0
+8:15:36 PM: ​
+8:15:36 PM: ❯ Flags
+8:15:36 PM:   accountId: 69da2d1b87318f7fc8a99267
+8:15:36 PM:   baseRelDir: true
+8:15:36 PM:   buildId: 69da2d49f73bbf81a0020921
+8:15:36 PM:   deployId: 69da2d49f73bbf81a0020923
+8:15:36 PM: ​
+8:15:36 PM: ❯ Current directory
+8:15:36 PM:   /opt/build/repo
+8:15:36 PM: ​
+8:15:36 PM: ❯ Config file
+8:15:36 PM:   No config file was defined: using default values.
+8:15:36 PM: ​
+8:15:36 PM: ❯ Context
+8:15:36 PM:   production
+8:15:36 PM: ​
+8:15:36 PM: Build command from Netlify app                                
+8:15:36 PM: ────────────────────────────────────────────────────────────────
+8:15:36 PM: ​
+8:15:36 PM: $ npm run build
+8:15:36 PM: > rest-express@1.0.0 build
+8:15:36 PM: > tsx script/build.ts
+8:15:37 PM: building client...
+8:15:37 PM: vite v7.3.0 building client environment for production...
+8:15:38 PM: transforming...
+8:15:38 PM: Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+8:15:38 PM:   npx update-browserslist-db@latest
+8:15:38 PM:   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+8:15:43 PM: A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+✓ 3279 modules transformed.
+8:15:43 PM: rendering chunks...
+8:15:43 PM: computing gzip size...
+8:15:44 PM: ../dist/public/index.html                     2.01 kB │ gzip:   0.77 kB
+8:15:44 PM: ../dist/public/assets/index-Bgk_QUWX.css    179.63 kB │ gzip:  27.77 kB
+8:15:44 PM: ../dist/public/assets/index-Bjuj1ZWY.js   1,180.60 kB │ gzip: 362.93 kB
+8:15:44 PM: 
+8:15:44 PM: (!) Some chunks are larger than 500 kB after minification. Consider:
+8:15:44 PM: - Using dynamic import() to code-split the application
+8:15:44 PM: - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+8:15:44 PM: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+8:15:44 PM: ✓ built in 6.22s
+8:15:44 PM: building server...
+8:15:44 PM:   dist/index.cjs  1.1mb ⚠️
+8:15:44 PM: ⚡ Done in 140ms
+8:15:44 PM: ​
+8:15:44 PM: (build.command completed in 7.6s)
+8:15:44 PM: ​
+8:15:44 PM: (Netlify Build completed in 8.1s)
+8:15:45 PM: Section completed: building
+8:15:47 PM: Finished processing build request in 25.02s
