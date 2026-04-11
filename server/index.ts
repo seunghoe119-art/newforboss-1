@@ -70,9 +70,11 @@ export async function createApp() {
     throw err;
   });
 
-  if (process.env.NODE_ENV === "production") {
+  const isServerless = process.env.VERCEL || process.env.NETLIFY;
+
+  if (process.env.NODE_ENV === "production" && !isServerless) {
     serveStatic(app);
-  } else {
+  } else if (process.env.NODE_ENV !== "production") {
     const { setupVite } = await import("./vite");
     await setupVite(httpServer, app);
   }
@@ -80,8 +82,9 @@ export async function createApp() {
   return { app, httpServer };
 }
 
-// Only start server if running locally (not in Vercel)
-if (process.env.NODE_ENV !== "production" || !process.env.VERCEL) {
+// Only start the server locally, not in Vercel or Netlify serverless environments
+const isServerless = process.env.VERCEL || process.env.NETLIFY;
+if (!isServerless) {
   (async () => {
     const { httpServer } = await createApp();
     const port = parseInt(process.env.PORT || "5000", 10);
