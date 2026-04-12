@@ -1,6 +1,10 @@
 import { build as esbuild } from "esbuild";
 import { build as viteBuild } from "vite";
 import { rm, readFile } from "fs/promises";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // server deps to bundle to reduce openat(2) syscalls
 // which helps cold start times
@@ -30,6 +34,8 @@ const allowlist = [
   "xlsx",
   "zod",
   "zod-validation-error",
+  "serverless-http",
+  "@supabase/supabase-js",
 ];
 
 async function buildAll() {
@@ -57,6 +63,23 @@ async function buildAll() {
     },
     minify: true,
     external: externals,
+    logLevel: "info",
+  });
+
+  console.log("building netlify function...");
+  await esbuild({
+    entryPoints: ["netlify/functions/api.ts"],
+    platform: "node",
+    bundle: true,
+    format: "cjs",
+    outfile: "dist/netlify-functions/api.js",
+    // Only externalize truly native (non-JS) modules
+    external: ["pg-native", "bufferutil", "utf-8-validate"],
+    define: {
+      "process.env.NODE_ENV": '"production"',
+    },
+    // Let esbuild read tsconfig.json for @shared/* alias resolution
+    tsconfig: path.resolve(__dirname, "../tsconfig.json"),
     logLevel: "info",
   });
 }
