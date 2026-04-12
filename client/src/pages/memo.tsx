@@ -49,7 +49,7 @@ export default function MemoPage() {
   const [isRefining, setIsRefining] = useState(false);
   const [refinedPreview, setRefinedPreview] = useState<string | null>(null);
 
-  const { data: memos = [], isLoading } = useQuery<Memo[]>({
+  const { data: memos = [], isLoading, isError, error } = useQuery<Memo[]>({
     queryKey: ["/api/memos"],
   });
 
@@ -265,6 +265,13 @@ export default function MemoPage() {
           <div className="flex items-center justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
+        ) : isError ? (
+          <div className="text-center py-20 text-red-500">
+            <p className="text-lg mb-2">메모를 불러오지 못했습니다.</p>
+            <p className="text-sm opacity-70">
+              {error instanceof Error ? error.message : "Unknown error"}
+            </p>
+          </div>
         ) : filteredMemos.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -296,77 +303,38 @@ export default function MemoPage() {
                 >
                   <div className={viewMode === "list" 
                     ? "flex items-center justify-between gap-4 px-4 py-3" 
-                    : "flex flex-col gap-3 p-5"}>
-                    
-                    <div className={`flex-1 min-w-0 flex ${viewMode === "list" ? "flex-row items-center justify-between" : "flex-col"} ${
-                      viewMode === "list" ? "h-auto" : "min-h-[200px] max-h-[300px]"
-                    } overflow-hidden relative`}>
-                      <h3 className={`${viewMode === "list" ? "text-base font-medium" : "text-lg font-semibold"} text-foreground truncate shrink-0`} data-testid={`text-memo-title-${memo.id}`}>
-                        {memo.title}
-                      </h3>
-
-                      {viewMode === "list" && (
-                        <div className="flex items-center gap-3 shrink-0">
-                          <span className="text-xs text-muted-foreground font-mono" data-testid={`text-memo-date-${memo.id}`}>
-                            {formatDate(memo.createdAt)}
-                          </span>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className={`rounded-full h-8 w-8 ${memo.status === 'done' ? 'text-emerald-500 bg-emerald-500/10' : 'text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/5'}`}
-                            onClick={(e) => handleStatusToggle(memo, e)}
-                            data-testid={`button-status-toggle-${memo.id}`}
-                          >
-                            {memo.status === 'done' ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
-                          </Button>
-                        </div>
-                      )}
-
-                      {viewMode === "card" && (
-                        <>
-                          {memo.imageUrl && (
-                            <div className="w-full h-32 rounded-lg overflow-hidden border border-gray-100 dark:border-gray-800 mt-3 mb-1">
-                              <img src={memo.imageUrl} alt={memo.title} className="w-full h-full object-cover" />
-                            </div>
-                          )}
-                          {memo.content && (
-                            <div className="flex-1 min-h-0 overflow-hidden relative mt-1">
-                              <div 
-                                className="text-sm text-gray-900 dark:text-gray-100 pb-14 transition-all duration-300 h-full"
-                                style={{
-                                  maskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
-                                  WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
-                                  maskSize: '100% 100%',
-                                  WebkitMaskSize: '100% 100%',
-                                  opacity: 1
-                                }}
-                              >
-                                <div className="line-clamp-[10] group-hover:line-clamp-[10] prose prose-sm dark:prose-invert max-w-none" data-testid={`text-memo-content-${memo.id}`}>
-                                  <ReactMarkdown>
-                                    {memo.content}
-                                  </ReactMarkdown>
-                                </div>
-                              </div>
-                              
-                              <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-20 bg-transparent px-4 py-2 flex items-center justify-between">
-                                <span className="text-[10px] text-muted-foreground font-mono">
-                                  {formatDate(memo.createdAt)}
-                                </span>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className={`rounded-full h-7 w-7 ${memo.status === 'done' ? 'text-emerald-500 bg-emerald-500/10' : 'text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/5'}`}
-                                  onClick={(e) => handleStatusToggle(memo, e)}
-                                  data-testid={`button-status-toggle-${memo.id}`}
-                                >
-                                  {memo.status === 'done' ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
-                                </Button>
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      )}
+                    : "p-6 md:p-8"}
+                  >
+                    <div className={viewMode === "list" ? "flex-1 min-w-0" : "space-y-4"}>
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className={`w-3 h-3 rounded-full ${memo.status === "pending" ? "bg-pink-400" : "bg-emerald-400"}`} />
+                        <Badge variant="outline" className="text-xs font-medium border-0 bg-white/70 dark:bg-gray-800/70 text-muted-foreground backdrop-blur-sm">
+                          {memo.status === "pending" ? "Pending" : "Done"}
+                        </Badge>
+                      </div>
+                      <div>
+                        <h3 className={`font-bold text-foreground ${viewMode === "list" ? "text-base truncate" : "text-2xl mb-2"}`}>
+                          {memo.title}
+                        </h3>
+                        <p className={`text-muted-foreground ${viewMode === "list" ? "text-sm truncate" : "text-base line-clamp-2"}`}>
+                          {memo.content}
+                        </p>
+                      </div>
                     </div>
+
+                    {viewMode === "list" && (
+                      <div className="hidden md:flex items-center gap-2 ml-4 shrink-0">
+                        <Button variant="ghost" size="icon" onClick={(e) => handleStatusToggle(memo, e)}>
+                          <Circle className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={(e) => handleEdit(memo, e)}>
+                          <Edit2 className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={(e) => handleDelete(memo, e)}>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               ))}
@@ -374,346 +342,6 @@ export default function MemoPage() {
           </div>
         )}
       </main>
-
-      <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-        <DialogTrigger asChild>
-          <motion.button
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="fixed bottom-8 right-8 w-14 h-14 rounded-full rainbow-gradient-bg shadow-lg flex items-center justify-center text-white z-50"
-            data-testid="button-add-memo"
-          >
-            <Plus className="w-6 h-6" />
-          </motion.button>
-        </DialogTrigger>
-        <DialogContent className="glassmorphism border-0">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-semibold">Add New Memo</DialogTitle>
-          </DialogHeader>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (newMemo.title.trim()) {
-                createMutation.mutate(newMemo);
-              }
-            }}
-            className="space-y-4 pt-4"
-          >
-            <div className="space-y-2">
-              <Label htmlFor="title">Title</Label>
-              <Input
-                id="title"
-                value={newMemo.title}
-                onChange={(e) => setNewMemo({ ...newMemo, title: e.target.value })}
-                placeholder="Memo title"
-                data-testid="input-memo-title"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="content">Content</Label>
-              <Textarea
-                id="content"
-                value={newMemo.content}
-                onChange={(e) => setNewMemo({ ...newMemo, content: e.target.value })}
-                placeholder="Memo content..."
-                className="min-h-[120px]"
-                data-testid="input-memo-content"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Image (Optional)</Label>
-              <div className="flex flex-col gap-2">
-                {newMemo.imageUrl && (
-                  <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-gray-100 dark:border-gray-800">
-                    <img src={newMemo.imageUrl} className="w-full h-full object-cover" />
-                    <Button 
-                      type="button"
-                      variant="destructive" 
-                      size="icon" 
-                      className="absolute top-2 right-2 h-8 w-8 rounded-full"
-                      onClick={() => setNewMemo({ ...newMemo, imageUrl: null })}
-                    >
-                      <X className="w-4 h-4" />
-                    </Button>
-                  </div>
-                )}
-                {!newMemo.imageUrl && (
-                  <ObjectUploader
-                    onGetUploadParameters={async (file) => ({
-                      method: "PUT" as const,
-                      url: "/api/uploads/supabase-uppy",
-                      headers: { "Content-Type": file.type || "application/octet-stream" },
-                    })}
-                    onComplete={(result) => {
-                      if (result.successful && result.successful.length > 0) {
-                        const resBody = result.successful[0].response?.body as any;
-                        const imageUrl = resBody?.uploadURL || result.successful[0].uploadURL?.split('?')[0];
-                        if (imageUrl) {
-                          setNewMemo({ ...newMemo, imageUrl });
-                        }
-                      }
-                    }}
-                    buttonClassName="w-full h-10 border-dashed border-2 hover:border-primary/50"
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    Upload Image
-                  </ObjectUploader>
-                )}
-              </div>
-            </div>
-            <Button
-              type="submit"
-              className="w-full rainbow-gradient-bg text-white border-0"
-              disabled={!newMemo.title.trim() || createMutation.isPending}
-              data-testid="button-submit-memo"
-            >
-              {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Add Memo"}
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="glassmorphism border-0">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-semibold">Edit Memo</DialogTitle>
-          </DialogHeader>
-          {editingMemo && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (editingMemo.title.trim()) {
-                  updateMutation.mutate(editingMemo);
-                }
-              }}
-              className="space-y-4 pt-4"
-            >
-              <div className="space-y-2">
-                <Label htmlFor="edit-title">Title</Label>
-                <Input
-                  id="edit-title"
-                  value={editingMemo.title}
-                  onChange={(e) => setEditingMemo({ ...editingMemo, title: e.target.value })}
-                  placeholder="Memo title"
-                  data-testid="input-edit-memo-title"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-content">Content</Label>
-                <Textarea
-                  id="edit-content"
-                  value={editingMemo.content || ""}
-                  onChange={(e) => setEditingMemo({ ...editingMemo, content: e.target.value })}
-                  placeholder="Memo content..."
-                  className="min-h-[120px]"
-                  data-testid="input-edit-memo-content"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Image (Optional)</Label>
-                <div className="flex flex-col gap-2">
-                  {editingMemo.imageUrl && (
-                    <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-gray-100 dark:border-gray-800">
-                      <img src={editingMemo.imageUrl} className="w-full h-full object-cover" />
-                      <Button 
-                        type="button"
-                        variant="destructive" 
-                        size="icon" 
-                        className="absolute top-2 right-2 h-8 w-8 rounded-full"
-                        onClick={() => setEditingMemo({ ...editingMemo, imageUrl: null })}
-                      >
-                        <X className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  )}
-                  {!editingMemo.imageUrl && (
-                    <ObjectUploader
-                      onGetUploadParameters={async (file) => ({
-                        method: "PUT" as const,
-                        url: "/api/uploads/supabase-uppy",
-                        headers: { "Content-Type": file.type || "application/octet-stream" },
-                      })}
-                      onComplete={(result) => {
-                        if (result.successful && result.successful.length > 0) {
-                          const resBody = result.successful[0].response?.body as any;
-                          const imageUrl = resBody?.uploadURL || result.successful[0].uploadURL?.split('?')[0];
-                          if (imageUrl) {
-                            setEditingMemo({ ...editingMemo, imageUrl });
-                          }
-                        }
-                      }}
-                      buttonClassName="w-full h-10 border-dashed border-2 hover:border-primary/50"
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      Upload Image
-                    </ObjectUploader>
-                  )}
-                </div>
-              </div>
-              <Button
-                type="submit"
-                className="w-full rainbow-gradient-bg text-white border-0"
-                disabled={!editingMemo.title.trim() || updateMutation.isPending}
-                data-testid="button-update-memo"
-              >
-                {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Update Memo"}
-              </Button>
-            </form>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
-        <DialogContent className="glassmorphism border-0 max-w-2xl w-[95vw] h-[90vh] flex flex-col p-0 overflow-hidden">
-          <DialogHeader className="p-6 pb-2 shrink-0">
-            <DialogTitle className="text-xl font-bold tracking-tight">{selectedMemo?.title}</DialogTitle>
-          </DialogHeader>
-          {selectedMemo && (
-            <div className="flex-1 flex flex-col min-h-0 px-6 pb-6">
-              <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-4">
-                {selectedMemo.imageUrl && (
-                  <div className="w-full aspect-video rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800 shrink-0 shadow-sm">
-                    <img src={selectedMemo.imageUrl} className="w-full h-full object-cover" />
-                  </div>
-                )}
-                <div className="prose prose-sm dark:prose-invert max-w-none">
-                  <div className="text-foreground text-lg leading-relaxed font-light">
-                    <ReactMarkdown>
-                      {refinedPreview || selectedMemo.content || "No content"}
-                    </ReactMarkdown>
-                  </div>
-                  {refinedPreview && (
-                    <div className="mt-4 p-3 bg-primary/5 border border-primary/20 rounded-lg animate-pulse">
-                      <p className="text-xs font-bold text-primary flex items-center gap-2">
-                        <span>✨ AI가 정리한 미리보기입니다. 저장하시겠습니까?</span>
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-800 shrink-0">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">
-                      {formatDate(selectedMemo.createdAt)}
-                    </span>
-                    {!refinedPreview ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="rounded-full h-8 px-4 text-xs font-medium hover-elevate bg-primary/5 border-primary/10 text-primary hover:bg-primary/10"
-                        onClick={async () => {
-                          try {
-                            setIsRefining(true);
-                            const res = await apiRequest("POST", "/api/memos/refine", { content: selectedMemo.content });
-                            const { refinedContent } = await res.json();
-                            setRefinedPreview(refinedContent);
-                          } catch (err) {
-                            console.error("Refine error:", err);
-                          } finally {
-                            setIsRefining(false);
-                          }
-                        }}
-                        disabled={isRefining}
-                      >
-                        {isRefining ? (
-                          <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />
-                        ) : (
-                          <motion.div
-                            animate={{ rotate: [0, 15, -15, 0] }}
-                            transition={{ repeat: Infinity, duration: 2 }}
-                            className="mr-2"
-                          >
-                            ✨
-                          </motion.div>
-                        )}
-                        AI 정리하기
-                      </Button>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="default"
-                          size="sm"
-                          className="rounded-full h-8 px-4 text-xs font-medium bg-primary text-white hover-elevate"
-                          onClick={() => {
-                            updateMutation.mutate({ ...selectedMemo, content: refinedPreview });
-                            setSelectedMemo({ ...selectedMemo, content: refinedPreview });
-                            setRefinedPreview(null);
-                          }}
-                          disabled={updateMutation.isPending}
-                        >
-                          {updateMutation.isPending ? <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> : "저장"}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="rounded-full h-8 px-4 text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
-                          onClick={() => setRefinedPreview(null)}
-                        >
-                          취소
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                  
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={`rounded-full h-9 px-4 hover-elevate ${selectedMemo.status === 'done' ? 'text-emerald-500 bg-emerald-500/10 hover:bg-emerald-500/20' : 'text-muted-foreground hover:text-emerald-500'}`}
-                      onClick={(e) => {
-                        handleStatusToggle(selectedMemo, e as any);
-                        setSelectedMemo({ ...selectedMemo, status: selectedMemo.status === 'done' ? 'pending' : 'done' });
-                      }}
-                      data-testid="button-detail-status-toggle"
-                    >
-                      {selectedMemo.status === 'done' ? (
-                        <>
-                          <CheckCircle2 className="w-4 h-4 mr-2" />
-                          Completed
-                        </>
-                      ) : (
-                        <>
-                          <Circle className="w-4 h-4 mr-2" />
-                          Mark Done
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="rounded-full h-9 px-4 hover-elevate"
-                      onClick={() => {
-                        setEditingMemo(selectedMemo);
-                        setIsDetailsOpen(false);
-                        setIsEditDialogOpen(true);
-                      }}
-                      data-testid="button-detail-edit"
-                    >
-                      <Edit2 className="w-4 h-4 mr-2" />
-                      Edit
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      className="rounded-full h-9 px-4 hover-elevate bg-red-500/10 text-red-500 hover:bg-red-500/20 border-0"
-                      onClick={() => deleteMutation.mutate(selectedMemo.id)}
-                      disabled={deleteMutation.isPending}
-                      data-testid="button-detail-delete"
-                    >
-                      {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4 mr-2" />}
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
