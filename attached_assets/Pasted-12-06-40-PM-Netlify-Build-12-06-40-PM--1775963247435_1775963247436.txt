@@ -1,0 +1,149 @@
+12:06:40 PM: Netlify Build                                                 
+12:06:40 PM: ────────────────────────────────────────────────────────────────
+12:06:40 PM: ​
+12:06:40 PM: ❯ Version
+12:06:40 PM:   @netlify/build 35.12.0
+12:06:40 PM: ​
+12:06:40 PM: ❯ Flags
+12:06:40 PM:   accountId: 69da2d1b87318f7fc8a99267
+12:06:40 PM:   baseRelDir: true
+12:06:40 PM:   buildId: 69db0c312dbe18f42483c462
+12:06:40 PM:   deployId: 69db0c312dbe18f42483c464
+12:06:40 PM: ​
+12:06:40 PM: ❯ Current directory
+12:06:40 PM:   /opt/build/repo
+12:06:40 PM: ​
+12:06:40 PM: ❯ Config file
+12:06:40 PM:   /opt/build/repo/netlify.toml
+12:06:40 PM: ​
+12:06:40 PM: ❯ Context
+12:06:40 PM:   production
+12:06:40 PM: ​
+12:06:40 PM: build.command from netlify.toml                               
+12:06:40 PM: ────────────────────────────────────────────────────────────────
+12:06:40 PM: ​
+12:06:40 PM: $ npm run build
+12:06:40 PM: > rest-express@1.0.0 build
+12:06:40 PM: > tsx script/build.ts
+12:06:41 PM: building client...
+12:06:41 PM: vite v7.3.0 building client environment for production...
+12:06:42 PM: transforming...
+12:06:42 PM: Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+12:06:42 PM:   npx update-browserslist-db@latest
+12:06:42 PM:   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+12:06:47 PM: A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+✓ 3279 modules transformed.
+12:06:48 PM: rendering chunks...
+12:06:48 PM: computing gzip size...
+12:06:48 PM: ../dist/public/index.html                     2.01 kB │ gzip:   0.77 kB
+12:06:48 PM: ../dist/public/assets/index-Bgk_QUWX.css    179.63 kB │ gzip:  27.77 kB
+12:06:48 PM: ../dist/public/assets/index-C5Wx2iJ9.js   1,180.69 kB │ gzip: 363.00 kB
+12:06:48 PM: 
+12:06:48 PM: (!) Some chunks are larger than 500 kB after minification. Consider:
+12:06:48 PM: - Using dynamic import() to code-split the application
+12:06:48 PM: - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+12:06:48 PM: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+12:06:48 PM: ✓ built in 6.34s
+12:06:48 PM: building server...
+12:06:48 PM:   dist/index.cjs  1.1mb ⚠️
+12:06:48 PM: ⚡ Done in 125ms
+12:06:49 PM: Failed during stage 'building site': Build script returned non-zero exit code: 2 (https://ntl.fyi/exit-code-2)
+12:06:48 PM: ​
+12:06:48 PM: (build.command completed in 7.8s)
+12:06:48 PM: ​
+12:06:48 PM: Functions bundling                                            
+12:06:48 PM: ────────────────────────────────────────────────────────────────
+12:06:48 PM: ​
+12:06:48 PM: Packaging Functions from netlify/functions directory:
+12:06:48 PM:  - api.ts
+12:06:48 PM: ​
+12:06:48 PM: ✘ [ERROR] Top-level await is currently not supported with the "cjs" output format
+12:06:48 PM:     vite.config.ts:10:10:
+12:06:48 PM:       10 │           await import("@replit/vite-plugin-runtime-error-modal")....
+12:06:48 PM:          ╵           ~~~~~
+12:06:48 PM: ✘ [ERROR] Top-level await is currently not supported with the "cjs" output format
+12:06:48 PM:     vite.config.ts:15:16:
+12:06:48 PM:       15 │                 await import("@replit/vite-plugin-cartographer").t...
+12:06:48 PM:          ╵                 ~~~~~
+12:06:48 PM: ✘ [ERROR] Top-level await is currently not supported with the "cjs" output format
+12:06:48 PM:     vite.config.ts:18:16:
+12:06:48 PM:       18 │                 await import("@replit/vite-plugin-dev-banner").the...
+12:06:48 PM:          ╵                 ~~~~~
+12:06:48 PM: ▲ [WARNING] "import.meta" is not available with the "cjs" output format and will be empty [empty-import-meta]
+12:06:48 PM:     vite.config.ts:28:24:
+12:06:48 PM:       28 │       "@": path.resolve(import.meta.dirname, "client", "src"),
+12:06:48 PM:          ╵                         ~~~~~~~~~~~
+12:06:48 PM:   You need to set the output format to "esm" for "import.meta" to work correctly.
+12:06:48 PM: ▲ [WARNING] "import.meta" is not available with the "cjs" output format and will be empty [empty-import-meta]
+12:06:48 PM:     vite.config.ts:29:30:
+12:06:48 PM:       29 │       "@shared": path.resolve(import.meta.dirname, "shared"),
+12:06:48 PM:          ╵                               ~~~~~~~~~~~
+12:06:48 PM:   You need to set the output format to "esm" for "import.meta" to work correctly.
+12:06:48 PM: ✘ [ERROR] Could not resolve "@babel/preset-typescript/package.json"
+12:06:48 PM:     node_modules/@babel/core/lib/config/files/module-types.js:171:36:
+12:06:48 PM:       171 │ ...t packageJson = require("@babel/preset-typescript/package.json");
+12:06:48 PM:           ╵                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+12:06:48 PM:   You can mark the path "@babel/preset-typescript/package.json" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle. You can also surround this "require" call with a try/catch block to handle this failure at run-time instead of bundle-time.
+12:06:49 PM: ✘ [ERROR] Could not resolve "../pkg"
+12:06:49 PM:     node_modules/lightningcss/node/index.js:17:27:
+12:06:49 PM:       17 │   module.exports = require(`../pkg`);
+12:06:49 PM:          ╵                            ~~~~~~~~
+12:06:49 PM: ▲ [WARNING] "import.meta" is not available with the "cjs" output format and will be empty [empty-import-meta]
+12:06:49 PM:     vite.config.ts:30:30:
+12:06:49 PM:       30 │ ...  "@assets": path.resolve(import.meta.dirname, "attached_assets"),
+12:06:49 PM:          ╵                              ~~~~~~~~~~~
+12:06:49 PM:   You need to set the output format to "esm" for "import.meta" to work correctly.
+12:06:49 PM: ▲ [WARNING] "import.meta" is not available with the "cjs" output format and will be empty [empty-import-meta]
+12:06:49 PM:     vite.config.ts:33:21:
+12:06:49 PM:       33 │   root: path.resolve(import.meta.dirname, "client"),
+12:06:49 PM:          ╵                      ~~~~~~~~~~~
+12:06:49 PM:   You need to set the output format to "esm" for "import.meta" to work correctly.
+12:06:49 PM: ▲ [WARNING] "import.meta" is not available with the "cjs" output format and will be empty [empty-import-meta]
+12:06:49 PM:     vite.config.ts:35:25:
+12:06:49 PM:       35 │     outDir: path.resolve(import.meta.dirname, "dist/public"),
+12:06:49 PM:          ╵                          ~~~~~~~~~~~
+12:06:49 PM:   You need to set the output format to "esm" for "import.meta" to work correctly.
+12:06:49 PM: 5 of 8 warnings and all 5 errors shown (disable the message limit with --log-limit=0)
+12:06:49 PM: ​
+12:06:49 PM: Dependencies installation error                               
+12:06:49 PM: ────────────────────────────────────────────────────────────────
+12:06:49 PM: ​
+12:06:49 PM:   Error message
+12:06:49 PM:   A Netlify Function failed to require one of its dependencies.
+12:06:49 PM:   Please make sure it is present in the site's top-level "package.json".
+​
+12:06:49 PM:   Build failed with 5 errors:
+12:06:49 PM:   node_modules/@babel/core/lib/config/files/module-types.js:171:36: ERROR: Could not resolve "@babel/preset-typescript/package.json"
+12:06:49 PM:   node_modules/lightningcss/node/index.js:17:27: ERROR: Could not resolve "../pkg"
+12:06:49 PM:   vite.config.ts:10:10: ERROR: Top-level await is currently not supported with the "cjs" output format
+12:06:49 PM:   vite.config.ts:15:16: ERROR: Top-level await is currently not supported with the "cjs" output format
+12:06:49 PM:   vite.config.ts:18:16: ERROR: Top-level await is currently not supported with the "cjs" output format
+12:06:49 PM: ​
+12:06:49 PM:   Resolved config
+12:06:49 PM:   build:
+12:06:49 PM:     command: npm run build
+12:06:49 PM:     commandOrigin: config
+12:06:49 PM:     environment:
+12:06:49 PM:       - OPENAI_API_KEY
+12:06:49 PM:       - SUPABASE_ANON_KEY
+12:06:49 PM:       - SUPABASE_URL
+12:06:49 PM:       - VITE_SUPABASE_ANON_KEY
+12:06:49 PM:       - VITE_SUPABASE_URL
+12:06:49 PM:     publish: /opt/build/repo/dist/public
+12:06:49 PM:     publishOrigin: config
+12:06:49 PM:   functions:
+12:06:49 PM:     "*":
+12:06:49 PM:       node_bundler: esbuild
+12:06:49 PM:   functionsDirectory: /opt/build/repo/netlify/functions
+12:06:49 PM:   redirects:
+12:06:49 PM:     - force: true
+12:06:49 PM:       from: /api/*
+      status: 200
+      to: /.netlify/functions/api
+    - from: /*
+      status: 200
+      to: /index.html
+  redirectsOrigin: config
+12:06:49 PM: Build failed due to a user error: Build script returned non-zero exit code: 2
+12:06:49 PM: Failing build: Failed to build site
+12:06:49 PM: Finished processing build request in 23.346s
